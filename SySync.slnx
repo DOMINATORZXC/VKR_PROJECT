@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Legacy.Adapters/Legacy.Adapters.csproj" />
+    <Project Path="src/Legacy.MockApi/Legacy.MockApi.csproj" />
+    <Project Path="src/Shared.Contracts/Shared.Contracts.csproj" />
+    <Project Path="src/Sync.Orchestration/Sync.Orchestration.csproj" />
+    <Project Path="src/Sync.Persistence/Sync.Persistence.csproj" />
+    <Project Path="src/Sync.Service/Sync.Service.csproj" />
+    <Project Path="src/Sync.Target.Bitrix24/Sync.Target.Bitrix24.csproj" />
+    <Project Path="src/Sync.Transform/Sync.Transform.csproj" />
+  </Folder>
+</Solution>

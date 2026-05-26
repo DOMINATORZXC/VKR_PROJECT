@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Legacy.Adapters\Legacy.Adapters.csproj" />
+    <ProjectReference Include="..\Shared.Contracts\Shared.Contracts.csproj" />
+    <ProjectReference Include="..\Sync.Persistence\Sync.Persistence.csproj" />
+    <ProjectReference Include="..\Sync.Target.Bitrix24\Sync.Target.Bitrix24.csproj" />
+    <ProjectReference Include="..\Sync.Transform\Sync.Transform.csproj" />
+  </ItemGroup>
+</Project>

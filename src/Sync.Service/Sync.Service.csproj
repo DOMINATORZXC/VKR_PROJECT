@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Legacy.Adapters\Legacy.Adapters.csproj" />
+    <ProjectReference Include="..\Sync.Orchestration\Sync.Orchestration.csproj" />
+    <ProjectReference Include="..\Sync.Persistence\Sync.Persistence.csproj" />
+    <ProjectReference Include="..\Sync.Target.Bitrix24\Sync.Target.Bitrix24.csproj" />
+    <ProjectReference Include="..\Sync.Transform\Sync.Transform.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="9.0.0" />
+  </ItemGroup>
+</Project>
