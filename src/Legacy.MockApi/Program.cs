@@ -11,7 +11,7 @@ namespace Legacy.MockApi
 {
     internal static class Program
     {
-        private static readonly List<LegacyOrder> Orders = new List<LegacyOrder>
+        private static readonly List<LegacyOrder> JsonOrders = new List<LegacyOrder>
         {
             new LegacyOrder
             {
@@ -39,9 +39,10 @@ namespace Legacy.MockApi
             listener.Prefixes.Add("http://localhost:5011/");
             listener.Start();
 
-            Console.WriteLine("Legacy mock API (thesis format) at http://localhost:5011/");
-            Console.WriteLine("GET /health");
-            Console.WriteLine("GET /orders/changes?sinceUtc=2026-01-01T00:00:00Z");
+            Console.WriteLine("Legacy mock (1C-style SOAP/XML + optional JSON) at http://localhost:5011/");
+            Console.WriteLine("SOAP POST http://localhost:5011/ws/orders.1cws  — GetChangedOrders (основной режим)");
+            Console.WriteLine("GET  /health");
+            Console.WriteLine("GET  /orders/changes?sinceUtc=...  — JSON (устаревший тестовый режим)");
             Console.WriteLine("POST /orders/simulate-update");
             Console.WriteLine("Press Ctrl+C to stop.");
 
@@ -56,13 +57,18 @@ namespace Legacy.MockApi
         {
             try
             {
+                if (OneCSoapMockHandler.TryHandle(context.Request, context.Response))
+                {
+                    return;
+                }
+
                 var request = context.Request;
                 var response = context.Response;
                 var path = request.Url.AbsolutePath.ToLowerInvariant();
 
                 if (request.HttpMethod == "GET" && path == "/health")
                 {
-                    WriteJson(response, new { status = "ok", service = "legacy-mock" });
+                    WriteJson(response, new { status = "ok", service = "legacy-1c-soap-mock" });
                     return;
                 }
 
@@ -70,14 +76,15 @@ namespace Legacy.MockApi
                 {
                     var sinceRaw = request.QueryString["sinceUtc"];
                     var since = ParseUtcOrDefault(sinceRaw, DateTime.UtcNow.AddDays(-365));
-                    var changed = Orders.Where(o => o.CreatedDateUtc > since).OrderBy(o => o.CreatedDateUtc).ToList();
+                    var changed = JsonOrders.Where(o => o.CreatedDateUtc > since).OrderBy(o => o.CreatedDateUtc).ToList();
                     WriteJson(response, changed);
                     return;
                 }
 
                 if (request.HttpMethod == "POST" && path == "/orders/simulate-update")
                 {
-                    var first = Orders.First();
+                    OneCSoapMockHandler.SimulateFirstOrderUpdate();
+                    var first = JsonOrders.First();
                     first.StatusCode = first.StatusCode == 0 ? 1 : 0;
                     first.CreatedDateUtc = DateTime.UtcNow;
                     first.CreatedDate = first.CreatedDateUtc.ToString("O");

@@ -44,11 +44,19 @@ namespace Sync.Orchestration
 
         public bool RunIteration()
         {
+            ComponentDemoLog.Banner(
+                "—",
+                "Координация pipeline (Sync.Orchestration)",
+                "Один цикл: Legacy → Transform → Target → Journal / Checkpoint");
+
             var jobId = _journal.BeginJob(SourceName);
 
             try
             {
                 var sinceUtc = _checkpointStore.GetLastUpdatedAtUtc();
+                ComponentDemoLog.Step("—", "Checkpoint sinceUtc = " + sinceUtc.ToString("O"));
+                Console.WriteLine();
+
                 var changedOrders = _legacySource.GetChangedOrders(sinceUtc);
 
                 if (!changedOrders.Any())
@@ -71,12 +79,14 @@ namespace Sync.Orchestration
                     if (!LegacyOrderValidator.TryValidate(order, out var validationError))
                     {
                         dataErrors++;
-                        _journal.RecordError(SourceName, EntityType, entityId, validationError);
+                        _journal.RecordError(jobId, SourceName, EntityType, entityId, validationError);
                         Console.WriteLine("[WARN] Invalid order " + entityId + ": " + validationError);
                         continue;
                     }
 
                     var message = _transformer.ToSyncMessage(order);
+                    _journal.RecordPending(jobId, SourceName, EntityType, entityId, "orderStatus=" + message.Status);
+
                     var result = UpsertWithRetry(message);
 
                     if (!result.IsSuccess)
@@ -90,7 +100,7 @@ namespace Sync.Orchestration
                             dataErrors++;
                         }
 
-                        _journal.RecordError(SourceName, EntityType, entityId, result.Message);
+                        _journal.RecordError(jobId, SourceName, EntityType, entityId, result.Message);
                         _journal.FailJob(jobId, "Stopped on order " + entityId);
                         Console.WriteLine("[WARN] Failed to sync order " + entityId + ". Will retry in next cycle.");
                         return false;
@@ -99,9 +109,11 @@ namespace Sync.Orchestration
                     if (!string.IsNullOrWhiteSpace(result.TargetEntityId))
                     {
                         _idMappings.SaveMapping(SourceName, entityId, TargetName, result.TargetEntityId);
+                        ComponentDemoLog.Step("5", "id_mappings: legacy " + entityId + " → " + TargetName + " " + result.TargetEntityId);
                     }
 
                     _journal.RecordSuccess(
+                        jobId,
                         SourceName,
                         EntityType,
                         entityId,
@@ -120,6 +132,9 @@ namespace Sync.Orchestration
                 _journal.CompleteJob(
                     jobId,
                     "Processed " + processed + " orders. Data errors: " + dataErrors + ". Connection errors: " + connectionErrors + ".");
+
+                ComponentDemoLog.Banner("—", "Цикл завершён", "Обработано заказов: " + processed);
+                Console.WriteLine();
                 return true;
             }
             catch (Exception ex)

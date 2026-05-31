@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:m="http://v8.1c.ru/8.2/managed-application/ws">
+  <soap:Body>
+    <m:GetChangedOrders>
+      <m:SinceUtc>2026-01-01T00:00:00.0000000Z</m:SinceUtc>
+    </m:GetChangedOrders>
+  </soap:Body>
+</soap:Envelope>

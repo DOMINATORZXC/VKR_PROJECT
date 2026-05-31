@@ -32,8 +32,9 @@ namespace Sync.Target.Bitrix24
         public SyncOperationResult Upsert(SyncOrderMessage message)
         {
             var json = JsonSerializer.Serialize(message);
-            Console.WriteLine("[MODERN_API] POST " + _apiUrl);
-            Console.WriteLine("[MODERN_API] Payload: " + json);
+            ComponentDemoLog.Banner("3", "Современная система (REST → Битрикс24)", "HTTP POST JSON на целевой API");
+            ComponentDemoLog.Step("3", "POST " + _apiUrl);
+            ComponentDemoLog.Data("3", "JSON", json);
 
             try
             {
@@ -43,10 +44,15 @@ namespace Sync.Target.Bitrix24
                     var body = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
                     if (response.IsSuccessStatusCode)
                     {
+                        var targetId = TryParseTargetId(body) ?? ("modern-" + message.OrderId);
+                        ComponentDemoLog.Step("3", "Ответ API: HTTP " + (int)response.StatusCode);
+                        ComponentDemoLog.Data("3", "targetEntityId", targetId);
+                        Console.WriteLine();
+
                         return new SyncOperationResult
                         {
                             Outcome = SyncOutcome.Created,
-                            TargetEntityId = "modern-" + message.OrderId,
+                            TargetEntityId = targetId,
                             Message = "HTTP " + (int)response.StatusCode + ": " + body
                         };
                     }
@@ -90,9 +96,37 @@ namespace Sync.Target.Bitrix24
             }
         }
 
+        private static string TryParseTargetId(string responseBody)
+        {
+            if (string.IsNullOrWhiteSpace(responseBody))
+            {
+                return null;
+            }
+
+            try
+            {
+                using (var doc = JsonDocument.Parse(responseBody))
+                {
+                    if (doc.RootElement.TryGetProperty("result", out var result))
+                    {
+                        return result.ValueKind == JsonValueKind.String
+                            ? result.GetString()
+                            : result.ToString();
+                    }
+                }
+            }
+            catch
+            {
+                // ignore
+            }
+
+            return null;
+        }
+
         private static SyncOperationResult StubSuccess(SyncOrderMessage message, string details)
         {
-            Console.WriteLine("[MODERN_API] Stub mode: order " + message.OrderId + " accepted.");
+            ComponentDemoLog.Step("3", "STUB: API недоступен, имитация успеха (запустите Modern.MockApi для реального HTTP)");
+            Console.WriteLine();
             return new SyncOperationResult
             {
                 Outcome = SyncOutcome.Created,

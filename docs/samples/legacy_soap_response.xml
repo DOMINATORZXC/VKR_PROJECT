@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:m="http://v8.1c.ru/8.2/managed-application/ws">
+  <soap:Body>
+    <m:GetChangedOrdersResponse>
+      <m:Return>
+        <m:DocumentObject.ЗаказКлиента>
+          <m:Ref>125</m:Ref>
+          <m:Контрагент>Иванов Иван Иванович</m:Контрагент>
+          <m:СуммаДокумента>15000.00</m:СуммаДокумента>
+          <m:Статус>2</m:Статус>
+          <m:Дата>2026-05-29T10:00:00.0000000Z</m:Дата>
+        </m:DocumentObject.ЗаказКлиента>
+      </m:Return>
+    </m:GetChangedOrdersResponse>
+  </soap:Body>
+</soap:Envelope>

@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Legacy.Adapters/Legacy.Adapters.csproj" />
     <Project Path="src/Legacy.MockApi/Legacy.MockApi.csproj" />
+    <Project Path="src/Modern.MockApi/Modern.MockApi.csproj" />
     <Project Path="src/Shared.Contracts/Shared.Contracts.csproj" />
     <Project Path="src/Sync.Orchestration/Sync.Orchestration.csproj" />
     <Project Path="src/Sync.Persistence/Sync.Persistence.csproj" />

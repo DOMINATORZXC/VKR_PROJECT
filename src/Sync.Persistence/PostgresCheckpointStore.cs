@@ -1,5 +1,6 @@
 using System;
 using Npgsql;
+using Shared.Contracts;
 
 namespace Sync.Persistence
 {
@@ -56,7 +57,7 @@ on conflict (source_name) do update set
                 command.ExecuteNonQuery();
             }
 
-            Console.WriteLine("[INFO] Checkpoint saved to PostgreSQL: " + utc.ToString("O"));
+            ComponentDemoLog.Step("5", "sync_checkpoints сохранён: last_updated_at_utc = " + utc.ToString("O"));
         }
     }
 }
